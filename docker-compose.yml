@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      retries: 20
+
+  # App + UI on http://localhost:3000 (seeds 10,000 employees on first boot)
+  web:
+    build: .
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/salary_manager_production
+      SECRET_KEY_BASE: local-dev-only-secret-key-base-change-me-0123456789abcdef0123456789abcdef
+      FORCE_SSL: "false"
+
+  # docker compose --profile test run --rm api-test
+  api-test:
+    build:
+      context: .
+      target: test
+    profiles: ["test"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+
+  # docker compose --profile test run --rm ui-test
+  ui-test:
+    image: node:20-slim
+    profiles: ["test"]
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    command: sh -c "npm install && npm test"
+
+volumes:
+  pgdata:

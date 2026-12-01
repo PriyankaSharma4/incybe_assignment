@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.rails_tmp/
+backend/log/*
+backend/tmp/*
+backend/storage/*
+backend/public/assets
+backend/.bundle
+backend/config/*.key
+.env

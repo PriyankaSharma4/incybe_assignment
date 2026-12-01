@@ -1,0 +1,9 @@
+.git
+**/node_modules
+frontend/dist
+backend/log
+backend/tmp
+backend/.bundle
+backend/storage
+backend/public/assets
+.rails_tmp
